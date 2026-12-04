@@ -1,0 +1,11 @@
+■ الإصلاحات:
+
+- إضافة زر حذف لكل ملف صوتي مخصص للأذان في قائمة الأذان.
+- تحسين استقرار التطبيق (قراءة إصدار التحديث، إعادة المحاولة، ونوافذ الإشعارات).
+
+------------------
+
+■ Fixes:
+
+- Added a delete button on each uploaded custom Adhan audio in the Adhan list.
+- Improved stability (release version parsing, retry logging, and notification window lifecycle).

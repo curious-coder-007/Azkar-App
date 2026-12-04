@@ -1,7 +1,9 @@
 <h1 align=center>📜 Changelog - سجل التغيير</h1>
 <p align=center>سجل التغيير هو ملف يحتوي على قائمة مرتبة ترتيبًا زمنيًا بالتغييرات الملحوظة لكل إصدار من المشروع.</p>
 
-## [Unreleased](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.3.0...HEAD)
+## [Unreleased](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.3.1...HEAD)
+
+## [1.3.1](https://github.com/AbdelrahmanBayoumi/Azkar-App/compare/1.3.0...1.3.1)
 
 ### Fix
 
