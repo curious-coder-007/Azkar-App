@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -94,7 +95,8 @@ public class SingleInstance {
      * @return true if a running Azkar instance answered, false if nothing or another program is on the port
      */
     static boolean notifyRunningInstance(InetAddress address, int port) {
-        try (Socket socket = new Socket(address, port)) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(address, port), 2000);
             Logger.debug("Connection Success ...");
             socket.setSoTimeout(2000);
             PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
