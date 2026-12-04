@@ -11,7 +11,6 @@ import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Scanner;
 
 /**
  * @author Bayoumi
@@ -74,12 +73,12 @@ public class SingleInstance {
     }
 
     private void listenToInstance(Socket serverClient) {
-        try {
-            String clientMessage;
-            Scanner scan = new Scanner(serverClient.getInputStream());
-            PrintWriter out = new PrintWriter(serverClient.getOutputStream(), true);
-            while (scan.hasNext()) {
-                clientMessage = scan.next();
+        try (Socket client = serverClient) {
+            client.setSoTimeout(2000); // a silent client must not block the accept loop
+            BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()));
+            PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+            String clientMessage = in.readLine();
+            if (clientMessage != null) {
                 out.println(REPLY); // lets the other instance know we are Azkar, not an unrelated program
                 Logger.debug("Other Instance: " + clientMessage);
                 Platform.runLater(this::openCurrentStage);
