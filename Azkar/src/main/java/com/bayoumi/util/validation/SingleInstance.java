@@ -2,7 +2,6 @@ package com.bayoumi.util.validation;
 
 import com.bayoumi.util.Logger;
 import javafx.application.Platform;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -59,11 +58,15 @@ public class SingleInstance {
                 }
             }).start();
         } catch (IOException iOException) {
-            // port is taken -> there is a running instance
-            // notify the running instance to be on Top
-            sendToServer();
+            // port is taken -> maybe there is a running instance, notify it to be on Top
+            if (notifyRunningInstance(InetAddress.getLoopbackAddress(), PORT)) {
+                System.exit(0);
+            }
+            // nobody answered: the lock could not be taken for another reason, so don't block the app
+            Logger.error("Could not bind port " + PORT + " and no running instance answered, starting anyway",
+                    iOException, getClass().getName() + ".singleInstanceApplicationCheck()");
         } catch (Exception ex) {
-            Platform.runLater(this::showAlreadyRunningError);
+            Logger.error("Single instance check failed, starting anyway", ex, getClass().getName() + ".singleInstanceApplicationCheck()");
         }
     }
 
@@ -81,31 +84,19 @@ public class SingleInstance {
         }
     }
 
-    private void sendToServer() {
-        try {
-            final Socket socket = new Socket(InetAddress.getLoopbackAddress(), PORT);
+    /**
+     * @return true if a running instance accepted the message
+     */
+    static boolean notifyRunningInstance(InetAddress address, int port) {
+        try (Socket socket = new Socket(address, port)) {
             Logger.debug("Connection Success ...");
-            try {
-                PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
-                String clientMessage = "1";
-                pw.println(clientMessage);
-                System.exit(0);
-            } catch (Exception e) {
-                Logger.error("Exception in sending to server", e, getClass().getName() + "sendToServer()");
-            }
+            PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
+            pw.println("1");
+            return !pw.checkError();
         } catch (Exception e) {
-            Logger.error("Exception in Connecting to server : ", e, getClass().getName() + "sendToServer()");
-            Platform.runLater(this::showAlreadyRunningError);
+            Logger.error("Exception in Connecting to server : ", e, SingleInstance.class.getName() + ".notifyRunningInstance()");
+            return false;
         }
-    }
-
-    private void showAlreadyRunningError() {
-        // catch anything unexpected !
-        Logger.debug("Program already running, exiting");
-        Alert warning = new Alert(Alert.AlertType.WARNING);
-        warning.setHeaderText("Program already running, exiting");
-        warning.showAndWait();
-        System.exit(0);
     }
 
     public void openCurrentStage() {
