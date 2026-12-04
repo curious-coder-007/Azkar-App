@@ -4,7 +4,9 @@ import com.bayoumi.util.Logger;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -18,6 +20,7 @@ public class SingleInstance {
 
     private static SingleInstance singleInstance = null;
     private final int PORT = 12347;
+    private static final String REPLY = "AZKAR";
     private ServerSocket server;
     private Stage currentStage;
 
@@ -63,7 +66,7 @@ public class SingleInstance {
                 System.exit(0);
             }
             // nobody answered: the lock could not be taken for another reason, so don't block the app
-            Logger.error("Could not bind port " + PORT + " and no running instance answered, starting anyway",
+            Logger.error("Could not bind port " + PORT + " and no Azkar instance answered, starting anyway",
                     iOException, getClass().getName() + ".singleInstanceApplicationCheck()");
         } catch (Exception ex) {
             Logger.error("Single instance check failed, starting anyway", ex, getClass().getName() + ".singleInstanceApplicationCheck()");
@@ -74,8 +77,10 @@ public class SingleInstance {
         try {
             String clientMessage;
             Scanner scan = new Scanner(serverClient.getInputStream());
+            PrintWriter out = new PrintWriter(serverClient.getOutputStream(), true);
             while (scan.hasNext()) {
                 clientMessage = scan.next();
+                out.println(REPLY); // lets the other instance know we are Azkar, not an unrelated program
                 Logger.debug("Other Instance: " + clientMessage);
                 Platform.runLater(this::openCurrentStage);
             }
@@ -85,14 +90,16 @@ public class SingleInstance {
     }
 
     /**
-     * @return true if a running instance accepted the message
+     * @return true if a running Azkar instance answered, false if nothing or another program is on the port
      */
     static boolean notifyRunningInstance(InetAddress address, int port) {
         try (Socket socket = new Socket(address, port)) {
             Logger.debug("Connection Success ...");
+            socket.setSoTimeout(2000);
             PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
             pw.println("1");
-            return !pw.checkError();
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            return REPLY.equals(in.readLine());
         } catch (Exception e) {
             Logger.error("Exception in Connecting to server : ", e, SingleInstance.class.getName() + ".notifyRunningInstance()");
             return false;
