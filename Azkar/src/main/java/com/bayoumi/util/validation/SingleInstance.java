@@ -43,8 +43,8 @@ public class SingleInstance {
 
     private void singleInstanceApplicationCheck() {
         try {
-            InetAddress localAddress = InetAddress.getLocalHost();
-            Logger.debug("InetAddress.getLocalHost(): " + localAddress + ":" + PORT);
+            InetAddress localAddress = InetAddress.getLoopbackAddress();
+            Logger.debug("Single instance address: " + localAddress + ":" + PORT);
             server = new ServerSocket(PORT, 1, localAddress);
             Logger.debug("Server Online ...");
             // listen to other Instances
@@ -83,7 +83,7 @@ public class SingleInstance {
 
     private void sendToServer() {
         try {
-            final Socket socket = new Socket(InetAddress.getLocalHost(), PORT);
+            final Socket socket = new Socket(InetAddress.getLoopbackAddress(), PORT);
             Logger.debug("Connection Success ...");
             try {
                 PrintWriter pw = new PrintWriter(socket.getOutputStream(), true);
