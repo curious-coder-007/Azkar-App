@@ -49,7 +49,7 @@ public class SingleInstance {
             server = new ServerSocket(PORT, 1, localAddress);
             Logger.debug("Server Online ...");
             // listen to other Instances
-            new Thread(() -> {
+            Thread listener = new Thread(() -> {
                 try {
                     while (true) {
                         Socket serverClient = server.accept();  //server accept the client connection request
@@ -58,7 +58,9 @@ public class SingleInstance {
                 } catch (Exception ex) {
                     Logger.error("Error in => listen to other Instances", ex, getClass().getName() + ".singleInstanceApplicationCheck()");
                 }
-            }).start();
+            }, "single-instance-listener");
+            listener.setDaemon(true);
+            listener.start();
         } catch (IOException iOException) {
             // port is taken -> maybe there is a running instance, notify it to be on Top
             if (notifyRunningInstance(InetAddress.getLoopbackAddress(), PORT)) {
