@@ -7,6 +7,7 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Scanner;
+import java.util.concurrent.CountDownLatch;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -57,5 +58,26 @@ public class SingleInstanceTest {
             port = server.getLocalPort();
         }
         assertFalse(SingleInstance.notifyRunningInstance(loopback, port));
+    }
+
+    @Test(timeout = 10000)
+    public void notifyReturnsFalseWhenServerStaysSilent() throws Exception {
+        InetAddress loopback = InetAddress.getLoopbackAddress();
+        CountDownLatch release = new CountDownLatch(1);
+        try (ServerSocket server = new ServerSocket(0, 1, loopback)) {
+            Thread t = new Thread(() -> {
+                try (Socket c = server.accept()) {
+                    release.await(); // hold the connection open without replying
+                } catch (Exception ignored) {
+                }
+            });
+            t.start();
+            long start = System.nanoTime();
+            assertFalse(SingleInstance.notifyRunningInstance(loopback, server.getLocalPort()));
+            long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+            assertTrue("took " + elapsedMs + " ms", elapsedMs < 5000);
+            release.countDown();
+            t.join();
+        }
     }
 }
